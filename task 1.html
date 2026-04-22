@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Image Gallery</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+}
+
+/* Title */
+h1 {
+    text-align: center;
+    padding: 20px;
+}
+
+/* Filter Buttons */
+.filters {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.filters button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    cursor: pointer;
+    background: #1e293b;
+    color: white;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.filters button:hover,
+.filters button.active {
+    background: #38bdf8;
+    color: black;
+}
+
+/* Gallery Grid */
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    padding: 20px;
+}
+
+.gallery-item {
+    overflow: hidden;
+    border-radius: 10px;
+    position: relative;
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    transition: transform 0.5s ease, filter 0.5s ease;
+    cursor: pointer;
+}
+
+/* Hover Effect */
+.gallery-item:hover img {
+    transform: scale(1.1);
+    filter: brightness(70%);
+}
+
+.gallery-item::after {
+    content: "View";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    color: white;
+    font-size: 20px;
+    transition: 0.3s;
+}
+
+.gallery-item:hover::after {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* Lightbox */
+.lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    animation: fadeIn 0.3s ease;
+}
+
+.lightbox img {
+    max-width: 90%;
+    max-height: 80%;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+/* Controls */
+.controls {
+    margin-top: 20px;
+}
+
+.controls button {
+    padding: 10px 20px;
+    margin: 5px;
+    border: none;
+    cursor: pointer;
+    background: white;
+    border-radius: 5px;
+}
+
+.close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .gallery img {
+        height: 160px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Image Gallery</h1>
+
+<!-- Filters -->
+<div class="filters">
+    <button onclick="filterImages('all')" class="active">All</button>
+    <button onclick="filterImages('nature')">Nature</button>
+    <button onclick="filterImages('city')">City</button>
+</div>
+
+<!-- Gallery -->
+<div class="gallery" id="gallery">
+    <div class="gallery-item" data-category="nature">
+        <img src="https://picsum.photos/id/1015/400/300" onclick="openLightbox(0)">
+    </div>
+    <div class="gallery-item" data-category="city">
+        <img src="https://picsum.photos/id/1011/400/300" onclick="openLightbox(1)">
+    </div>
+    <div class="gallery-item" data-category="nature">
+        <img src="https://picsum.photos/id/1018/400/300" onclick="openLightbox(2)">
+    </div>
+    <div class="gallery-item" data-category="city">
+        <img src="https://picsum.photos/id/1020/400/300" onclick="openLightbox(3)">
+    </div>
+    <div class="gallery-item" data-category="nature">
+        <img src="https://picsum.photos/id/1024/400/300" onclick="openLightbox(4)">
+    </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+    <span class="close" onclick="closeLightbox()">&times;</span>
+    <img id="lightbox-img">
+    <div class="controls">
+        <button onclick="prevImage()">Prev</button>
+        <button onclick="nextImage()">Next</button>
+    </div>
+</div>
+
+<script>
+const images = [
+    "https://picsum.photos/id/1015/800/500",
+    "https://picsum.photos/id/1011/800/500",
+    "https://picsum.photos/id/1018/800/500",
+    "https://picsum.photos/id/1020/800/500",
+    "https://picsum.photos/id/1024/800/500"
+];
+
+let currentIndex = 0;
+
+function openLightbox(index) {
+    currentIndex = index;
+    document.getElementById("lightbox").style.display = "flex";
+    document.getElementById("lightbox-img").src = images[index];
+}
+
+function closeLightbox() {
+    document.getElementById("lightbox").style.display = "none";
+}
+
+function nextImage() {
+    currentIndex = (currentIndex + 1) % images.length;
+    document.getElementById("lightbox-img").src = images[currentIndex];
+}
+
+function prevImage() {
+    currentIndex = (currentIndex - 1 + images.length) % images.length;
+    document.getElementById("lightbox-img").src = images[currentIndex];
+}
+
+/* Filters */
+function filterImages(category) {
+    const items = document.querySelectorAll(".gallery-item");
+    const buttons = document.querySelectorAll(".filters button");
+
+    buttons.forEach(btn => btn.classList.remove("active"));
+    event.target.classList.add("active");
+
+    items.forEach(item => {
+        if (category === "all" || item.dataset.category === category) {
+            item.style.display = "block";
+        } else {
+            item.style.display = "none";
+        }
+    });
+}
+</script>
+
+</body>
+</html>
